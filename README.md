@@ -112,6 +112,20 @@ cd transcriber
 
 服務只綁定 `127.0.0.1:8000`，請放在反向代理後面。`deploy/Caddyfile.snippet` 是 Caddy 範例；如果主機名稱解析到私有／VPN 位址，可以用 Cloudflare DNS-01 取得憑證（`deploy/install-caddy.sh` 安裝含 `caddy-dns/cloudflare` 的 Caddy，不覆蓋套件版本）。`LAN_ONLY=1` 會拒絕私有網段與 CGNAT（100.64.0.0/10）以外的連線。
 
+### 首頁瀏覽統計
+
+網址與部署設定公開，預設不啟用。設定 `VITE_ANALYTICS_DOMAIN` 為正式站主機名、
+`VITE_ANALYTICS_ENDPOINT` 為 HTTPS 收集端點，並重建前端。啟用 Umami 時使用
+`https://你的統計站/api/send` 並設定 `VITE_UMAMI_WEBSITE_ID`。自訂收集器可留空網站 ID，
+接收 `{hostname, url, title}` 的 JSON POST，再轉發給 GA4 或其他分析服務。GA4 的
+Measurement Protocol 金鑰應保留在收集器，不能放在前端環境變數裡。
+
+只在正式主機名的根路徑送出一次固定頁名的瀏覽事件。應用程式不會執行第三方追蹤
+腳本，也不會傳送帳號、內容、動態路徑、網址參數、referrer 或 Cookie。有設 CSP 的部署
+需在 `connect-src` 允許該 HTTPS 收集端點。
+系統服務的根目錄 `.env` 可同時提供服務端 CSP 及建置設定。建置前請只將上述
+`VITE_` 變數傳給前端，或寫入 `web/.env.production.local`。
+
 ### 開發
 
 ```bash

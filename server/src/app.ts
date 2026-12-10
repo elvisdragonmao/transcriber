@@ -128,7 +128,7 @@ export async function buildApp(config: AppConfig, opts: BuildOptions = {}): Prom
     reply.header("Referrer-Policy", "same-origin");
     reply.header("X-Frame-Options", "DENY");
     if (!req.url.startsWith("/api/"))
-      reply.header("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'");
+      reply.header("Content-Security-Policy", `default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'${config.analyticsConnectSource}; frame-ancestors 'none'`);
     const origin = req.headers.origin;
     if (origin && config.allowedOrigins.includes(origin)) {
       reply.header("Access-Control-Allow-Origin", origin);

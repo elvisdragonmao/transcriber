@@ -23,6 +23,16 @@ const bool = (k: string, d = false) => {
   return v === undefined ? d : ["1", "true", "yes", "on"].includes(v.toLowerCase());
 };
 
+// Match the browser's allowed endpoint format before adding a CSP source.
+function analyticsConnectSource(value: string | undefined): string {
+  if (!value || !URL.canParse(value)) return "";
+  const url = new URL(value);
+  if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash || /[;,']/u.test(url.href)) {
+    return "";
+  }
+  return ` ${url.origin}${url.pathname}`;
+}
+
 export interface AppConfig {
   projectRoot: string;
   host: string;
@@ -30,6 +40,7 @@ export interface AppConfig {
   dataDir: string;
   publicOrigin: string | null;
   allowedOrigins: string[];
+  analyticsConnectSource: string;
   /** Only the local reverse proxy may set X-Forwarded-For. */
   trustProxy: string | boolean;
   secureCookies: boolean;
@@ -63,6 +74,7 @@ export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     dataDir,
     publicOrigin: origin,
     allowedOrigins: (env("ALLOWED_ORIGINS", origin ?? "") ?? "").split(",").map((s) => s.trim()).filter(Boolean),
+    analyticsConnectSource: analyticsConnectSource(env("VITE_ANALYTICS_ENDPOINT")),
     trustProxy: env("TRUST_PROXY", "127.0.0.1,::1")!,
     secureCookies: bool("SECURE_COOKIES", !!origin?.startsWith("https://")),
     instanceId: `${os.hostname()}-${process.pid}-${randomUUID().slice(0, 8)}`,
