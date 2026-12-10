@@ -3,8 +3,13 @@ export function trackLandingPage() {
   if (!import.meta.env.PROD || hostname !== import.meta.env.VITE_ANALYTICS_DOMAIN || pathname !== "/") return;
 
   const endpoint = import.meta.env.VITE_ANALYTICS_ENDPOINT;
-  if (!endpoint || !URL.canParse(endpoint)) return;
-  const url = new URL(endpoint);
+  if (!endpoint) return;
+  let url: URL;
+  try {
+    url = new URL(endpoint);
+  } catch {
+    return;
+  }
   if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) return;
 
   const pageview = { hostname, url: "/", title: "Transcriber" };
